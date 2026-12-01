@@ -69,9 +69,13 @@ npx zapier validate
 
 `npm test` uses `node --test` with `zapier-platform-core`'s test tools and nock. No test makes a real network call.
 
+### Branches
+
+All work lands on `development`. `main` is the release branch: it only changes through a pull request from `development`, and every `zapier push` runs from `main`.
+
 ### Push and publish
 
-Pushing and publishing need a Zapier developer account and are done by the integration owner:
+Pushing and publishing need a Zapier developer account and are done by the integration owner, from a checkout of `main`:
 
 ```sh
 npx zapier login
