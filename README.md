@@ -51,6 +51,8 @@ Map the `Conversation ID` from one Run Agent step into the next step's **Convers
 
 Each message is tagged with an external reference (`source: a2a`, `externalId: zapier:<zap id>`), so the run shows where it came from in SchemaBounce.
 
+This is temporary. core-api only accepts the sources `paperclip`, `linear`, `slack` and `a2a` for `externalRef.source`, so the app sends `a2a` for now. When core-api adds a `zapier` source, switch `source` in `creates/run_agent.js` to `zapier`.
+
 ## Task Completed
 
 Polls `tasks/list` for the chosen agent with `state = TASK_STATE_COMPLETED`, newest first, 100 per poll. SchemaBounce lists only tasks sent by the connected service account, so the trigger fires for runs started through this connection (for example by Run Agent in another Zap), not for scheduled or chat runs. Failed tasks do not trigger it.
