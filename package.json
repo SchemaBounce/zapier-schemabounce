@@ -1,0 +1,28 @@
+{
+  "name": "schemabounce-zapier",
+  "version": "1.0.0",
+  "description": "Run SchemaBounce hosted agents from Zapier",
+  "private": true,
+  "license": "MIT",
+  "author": "SchemaBounce",
+  "homepage": "https://schemabounce.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SchemaBounce/zapier-schemabounce.git"
+  },
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "validate": "zapier validate"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "zapier-platform-core": "19.3.0"
+  },
+  "devDependencies": {
+    "nock": "^14.0.0",
+    "zapier-platform-cli": "19.3.0"
+  }
+}
