@@ -64,7 +64,7 @@ Requires Node 22 or later.
 ```sh
 npm install
 npm test
-npx zapier validate
+npx zapier-platform validate
 ```
 
 `npm test` uses `node --test` with `zapier-platform-core`'s test tools and nock. No test makes a real network call.
@@ -78,9 +78,9 @@ All work lands on `development`. `main` is the release branch: it only changes t
 Pushing and publishing need a Zapier developer account and are done by the integration owner, from a checkout of `main`:
 
 ```sh
-npx zapier login
-npx zapier register "SchemaBounce"   # first time only
-npx zapier push
+npx zapier-platform login
+npx zapier-platform register "SchemaBounce"   # first time only
+npx zapier-platform push
 ```
 
 Then, in the Zapier Platform UI, add the integration's icon and listing details and submit it for public review. Zapier requires every trigger, action and search to have a turned-on test Zap with a successful run before it will review the submission, plus a non-expiring SchemaBounce test account for `integration-testing@zapier.com` with a service account scoped to a demo agent.
