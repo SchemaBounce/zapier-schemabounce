@@ -49,9 +49,9 @@ Why this design: one long-lived waiting step cannot be made to work inside Zapie
 
 Map the `Conversation ID` from one Run Agent step into the next step's **Conversation ID** field to continue a conversation with the same agent memory. A conversation handles one message at a time: a send while the previous one is running errors with "still working on the previous message". A conversation belongs to the service account and agent that started it.
 
-Each message is tagged with an external reference (`source: a2a`, `externalId: zapier:<zap id>`), so the run shows where it came from in SchemaBounce.
+Each message is tagged with an external reference (`source: zapier`, `externalId: <zap id>`), so the run shows where it came from in SchemaBounce.
 
-This is temporary. core-api only accepts the sources `paperclip`, `linear`, `slack` and `a2a` for `externalRef.source`, so the app sends `a2a` for now. When core-api adds a `zapier` source, switch `source` in `creates/run_agent.js` to `zapier`.
+Run Agent needs a SchemaBounce API release that accepts the `zapier` source. It ships with the next production promotion; until then a send to production is rejected with a 400.
 
 ## Task Completed
 

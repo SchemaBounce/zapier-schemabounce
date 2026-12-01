@@ -28,7 +28,7 @@ test('success: sends the A2A message, polls to completed and maps the output', a
   assert.equal(sent.method, 'message/send');
   assert.deepEqual(sent.params.message.parts, [{ text: { text: 'Summarise the pipeline' } }]);
   assert.equal(sent.params.message.contextId, 'ctx_1');
-  assert.deepEqual(sent.params.metadata.externalRef, { source: 'a2a', externalId: 'zapier:zap_9' });
+  assert.deepEqual(sent.params.metadata.externalRef, { source: 'zapier', externalId: 'zap_9' });
   assert.equal(out.state, 'completed');
   assert.equal(out.replyText, 'Done. 3 deals stalled.');
   assert.equal(out.taskId, 'tsk_1');

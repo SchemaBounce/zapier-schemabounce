@@ -25,7 +25,7 @@ const perform = async (z, bundle) => {
   const deadline = startedAt + waitSeconds * 1000;
 
   const zap = bundle.meta && bundle.meta.zap;
-  const externalRef = { source: 'a2a', externalId: zap && zap.id ? `zapier:${zap.id}` : 'zapier' };
+  const externalRef = { source: 'zapier', externalId: zap && zap.id ? String(zap.id) : 'zapier' };
   const contextId = typeof input.contextId === 'string' ? input.contextId.trim() : '';
 
   let task;
