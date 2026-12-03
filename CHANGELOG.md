@@ -9,8 +9,9 @@ Data movement now leads (dec-370). Agent runs stay, listed after the pipeline it
   route; turning it off removes both. Optional filter on insert, update, delete.
 - Action **Send Records**: sends a record, or an object or array of objects
   (batches of up to 1000), into a pipeline route whose source is an inbound
-  webhook. Uses a new optional **Ingest key** field on the connection, because
-  the ingest endpoint does not accept the service account token.
+  webhook. Uses the service account token as a bearer, so the connection
+  stays one set of fields. The service account needs the `pipeline:write` scope
+  and a role that allows pipeline management; a 403 names what is missing.
 - Action **Pause or Resume Pipeline Route**.
 - Hidden triggers feed the Environment and Route dropdowns.
 - The listing copy and the app's trigger and action order lead with data

@@ -15,10 +15,8 @@ test('the app leads with data movement (dec-370)', () => {
   assert.match(App.triggers.database_change.display.label, /database change/i);
 });
 
-test('authentication has an optional, hidden ingest key', () => {
-  const field = App.authentication.fields.find((f) => f.key === 'ingestKey');
-  assert.equal(field.type, 'password');
-  assert.notEqual(field.required, true);
+test('authentication is one credential: no separate ingest key field', () => {
+  assert.deepEqual(App.authentication.fields.map((f) => f.key), ['apiUrl', 'workspaceId', 'clientId', 'clientSecret']);
 });
 
 test('environment and route dropdowns read from the API', async () => {
@@ -146,13 +144,13 @@ test('the trigger has a sample shaped like a delivery', () => {
   for (const key of ['id', 'event_type', 'payload', 'route_id', 'produced_at']) assert.ok(key in sample, key);
 });
 
-test('Send records posts one batch with the ingest key and without the bearer token', async () => {
+test('Send records posts one batch with the service account bearer token and no ingest key', async () => {
   let body;
-  nock(API, { reqheaders: { 'x-api-key': 'sbk_secret' }, badheaders: ['authorization'] })
+  nock(API, { ...bearer, badheaders: ['x-api-key'] })
     .post('/ingest/webhook/r2/batch', (b) => ((body = b), true))
     .reply(202, { status: 'accepted', count: 2, event_ids: ['a', 'b'] });
   const out = await appTester(App.creates.send_records.operation.perform, {
-    authData: { ...authData, ingestKey: 'sbk_secret' },
+    authData,
     inputData: { routeId: 'r2', recordsJson: '[{"id":1},{"id":2}]' },
   });
   assert.deepEqual(body, [{ id: 1 }, { id: 2 }]);
@@ -163,7 +161,7 @@ test('Send records takes a single record from the key and value fields', async (
   let body;
   nock(API).post('/ingest/webhook/r2/batch', (b) => ((body = b), true)).reply(202, { count: 1, event_ids: ['a'] });
   await appTester(App.creates.send_records.operation.perform, {
-    authData: { ...authData, ingestKey: 'k' },
+    authData,
     inputData: { routeId: 'r2', record: { order_id: '5', total: '9.5' } },
   });
   assert.deepEqual(body, [{ order_id: '5', total: '9.5' }]);
@@ -177,24 +175,38 @@ test('Send records splits more than 1000 records into batches', async () => {
     .times(3)
     .reply(202, (uri, b) => ({ count: b.length, event_ids: [`e${b.length}`] }));
   const out = await appTester(App.creates.send_records.operation.perform, {
-    authData: { ...authData, ingestKey: 'k' },
+    authData,
     inputData: { routeId: 'r2', recordsJson: records },
   });
   assert.deepEqual(sizes, [1000, 1000, 300]);
   assert.equal(out.accepted, 2300);
 });
 
-test('Send records validates its input and explains a missing or rejected key', async () => {
+test('Send records validates its input', async () => {
   const perform = App.creates.send_records.operation.perform;
-  await assert.rejects(appTester(perform, { authData, inputData: { routeId: 'r2', recordsJson: '[{"a":1}]' } }), /Ingest key/);
-  const withKey = { ...authData, ingestKey: 'sbk_secret' };
-  await assert.rejects(appTester(perform, { authData: withKey, inputData: { routeId: 'r2' } }), /at least one record/i);
-  await assert.rejects(appTester(perform, { authData: withKey, inputData: { routeId: 'r2', recordsJson: '{bad' } }), /valid JSON/);
-  await assert.rejects(appTester(perform, { authData: withKey, inputData: { routeId: 'r2', recordsJson: '"text"' } }), /object or an array/);
-  nock(API).post('/ingest/webhook/r2/batch').reply(401, { error: 'invalid signature' });
-  const error = await appTester(perform, { authData: withKey, inputData: { routeId: 'r2', recordsJson: '[{"a":1}]' } }).catch((e) => e);
-  assert.match(error.message, /ingest key/i);
-  assert.ok(!error.message.includes('sbk_secret'));
+  await assert.rejects(appTester(perform, { authData, inputData: { routeId: 'r2' } }), /at least one record/i);
+  await assert.rejects(appTester(perform, { authData, inputData: { routeId: 'r2', recordsJson: '{bad' } }), /valid JSON/);
+  await assert.rejects(appTester(perform, { authData, inputData: { routeId: 'r2', recordsJson: '"text"' } }), /object or an array/);
+});
+
+test('a 403 from ingest names the missing scope and role, and does not ask for a refresh', async () => {
+  const perform = App.creates.send_records.operation.perform;
+  nock(API, bearer).post('/ingest/webhook/r2/batch').reply(403, { error: 'forbidden' });
+  const error = await appTester(perform, { authData, inputData: { routeId: 'r2', recordsJson: '[{"a":1}]' } }).catch((e) => e);
+  assert.notEqual(error.name, 'RefreshAuthError');
+  assert.match(error.message, /pipeline:write/);
+  assert.match(error.message, /role/i);
+  assert.match(error.message, /workspace/i);
+  assert.ok(!error.message.includes('tok_test'));
+});
+
+test('a 401 from ingest asks Zapier to refresh the session once', async () => {
+  const perform = App.creates.send_records.operation.perform;
+  nock(API).post('/ingest/webhook/r2/batch').reply(401, { error: 'unauthorized' });
+  await assert.rejects(
+    appTester(perform, { authData, inputData: { routeId: 'r2', recordsJson: '[{"a":1}]' } }),
+    (error) => error.name === 'RefreshAuthError'
+  );
 });
 
 test('Pause or resume a route posts to the v2 route', async () => {

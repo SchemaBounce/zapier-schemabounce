@@ -56,14 +56,6 @@ module.exports = {
       required: true,
       helpText: 'The secret shown once when you created the service account.',
     },
-    {
-      key: 'ingestKey',
-      label: 'Ingest key',
-      type: 'password',
-      required: false,
-      helpText:
-        'Only for the Send Records action. A SchemaBounce pipeline ingest key: the ingest endpoint does not accept the service account token. Create one under pipeline keys in the console. Leave empty if you do not use Send Records.',
-    },
   ],
   sessionConfig: { perform: getSessionKey },
   test,

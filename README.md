@@ -20,7 +20,7 @@ Create a workspace service account in SchemaBounce and give it only the scopes t
 | You use | Scopes the service account needs |
 | --- | --- |
 | New Database Change | `environments:read`, `pipeline:read`, `pipeline:write`, `sinks:read`, `sinks:write` |
-| Send Records | none from the service account (see the ingest key below) |
+| Send Records | `environments:read`, `pipeline:read` (the route list), `pipeline:write` (the send itself). The role must also allow pipeline management. |
 | Pause or Resume Pipeline Route | `environments:read`, `pipeline:read`, `pipeline:write` |
 | Run Agent, Find Task, Task Completed | access to the agent. Limit the account to the one agent (or few agents) the Zap needs. |
 
@@ -34,22 +34,10 @@ Create a workspace service account in SchemaBounce and give it only the scopes t
 | Workspace ID | `ws_...` |
 | Client ID | The service account client ID |
 | Client secret | The service account secret (stored as a password field) |
-| Ingest key | Optional. Only for Send Records. See below. |
 
 Zapier exchanges the credentials for a bearer token and refreshes it when it expires. The client secret and the token are never logged or returned in a step's output.
 
 A service account limited to specific agents cannot list the workspace's agents, so the Agent dropdown can come up empty. Use the **Custom** tab on the field and map the agent ID by hand.
-
-### Ingest key (Send Records only)
-
-SchemaBounce's ingest endpoint does not accept the service account token. It accepts a pipeline ingest key in the `X-API-Key` header. Create one in the SchemaBounce console (pipeline keys), or with a service account that has `pipeline:write`:
-
-```
-POST /api/v1/workspaces/{workspaceId}/pipeline/keys
-{ "name": "zapier", "environment_id": "env_..." }
-```
-
-The secret in the response is shown once. Paste it into **Ingest key** on the connection. It is sent only to the ingest endpoint and never logged.
 
 ## New Database Change
 
@@ -84,7 +72,7 @@ Things to know:
 
 ## Send Records
 
-Sends records to a route whose source is an inbound webhook. Fill in **Record fields** for one record, or **Records (JSON)** for an object or an array of objects (up to 1000 per request; longer lists are split). Needs the **Ingest key** on the connection. Output: `Route ID`, `Records accepted`, `First event ID`.
+Sends records to a route whose source is an inbound webhook. Fill in **Record fields** for one record, or **Records (JSON)** for an object or an array of objects (up to 1000 per request; longer lists are split). Sends with the same service account token as every other item, as `Authorization: Bearer`, so there is no separate ingest key. The service account needs the `pipeline:write` scope and a role that allows pipeline management, and the route must be in the connection's workspace; otherwise the step fails and names what is missing. Output: `Route ID`, `Records accepted`, `First event ID`.
 
 ## Pause or Resume Pipeline Route
 
