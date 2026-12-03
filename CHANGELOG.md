@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.1.0
+
+Data movement now leads (dec-370). Agent runs stay, listed after the pipeline items.
+
+- Trigger **New Database Change**: an instant REST hook. Turning the Zap on
+  creates a webhook destination in the route's environment and binds it to the
+  route; turning it off removes both. Optional filter on insert, update, delete.
+- Action **Send Records**: sends a record, or an object or array of objects
+  (batches of up to 1000), into a pipeline route whose source is an inbound
+  webhook. Uses a new optional **Ingest key** field on the connection, because
+  the ingest endpoint does not accept the service account token.
+- Action **Pause or Resume Pipeline Route**.
+- Hidden triggers feed the Environment and Route dropdowns.
+- The listing copy and the app's trigger and action order lead with data
+  movement.
+- Note on the version: this integration was never pushed to Zapier, so 1.0.0
+  was unreleased; 1.1.0 is the first push that carries the pipeline items.
+
 ## 1.0.0
 
 First release.
