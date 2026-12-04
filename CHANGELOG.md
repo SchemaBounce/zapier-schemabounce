@@ -1,8 +1,10 @@
 # Changelog
 
-## 1.1.0
+## 1.0.0
 
-Data movement now leads (dec-370). Agent runs stay, listed after the pipeline items.
+First release on Zapier. Data movement leads (dec-370); agent runs are listed after the pipeline items.
+
+### Data movement
 
 - Trigger **New Database Change**: an instant REST hook. Turning the Zap on
   creates a webhook destination in the route's environment and binds it to the
@@ -16,12 +18,11 @@ Data movement now leads (dec-370). Agent runs stay, listed after the pipeline it
 - Hidden triggers feed the Environment and Route dropdowns.
 - The listing copy and the app's trigger and action order lead with data
   movement.
-- Note on the version: this integration was never pushed to Zapier, so 1.0.0
-  was unreleased; 1.1.0 is the first push that carries the pipeline items.
+- Note on the version: Zapier requires an integration's first version to be
+  1.0.x, so the pipeline items ship in 1.0.0 together with the agent items
+  below rather than as 1.1.0.
 
-## 1.0.0
-
-First release.
+### Agents and connection
 
 - Session authentication: a workspace service account (client ID and secret)
   is exchanged for a bearer token with `client_credentials`; Zapier refreshes

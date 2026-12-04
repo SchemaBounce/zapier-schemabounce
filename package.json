@@ -1,6 +1,6 @@
 {
   "name": "schemabounce-zapier",
-  "version": "1.1.0",
+  "version": "1.0.0",
   "description": "SchemaBounce for Zapier: trigger on database changes, send records into a pipeline, pause or resume routes, and run hosted agents",
   "private": true,
   "license": "MIT",
